@@ -1,59 +1,235 @@
-# Xbox 360 Chatpad driver for Windows (wired controller)
+# 🎮⌨️ Xbox 360 Chatpad Helper for Windows
 
-A user-mode driver that makes the Xbox 360 Chatpad work as a keyboard on Windows, while the
-controller keeps working as a normal Xbox 360 gamepad in games.
+**Use the Xbox 360 Chatpad as a real keyboard on Windows, with a wired Xbox 360 controller.**
 
-Windows' own Xbox 360 driver (`xusb22`) only exposes the gamepad; the chatpad talks on a separate
-USB interface (interface 2, endpoint `0x84`) that `xusb22` never exposes. So:
+[![Build](https://github.com/brewdium/windows-xbox360chatpadhelper/actions/workflows/build.yml/badge.svg)](https://github.com/brewdium/windows-xbox360chatpadhelper/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/brewdium/windows-xbox360chatpadhelper)](https://github.com/brewdium/windows-xbox360chatpadhelper/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-1. The controller is switched to Microsoft's generic **WinUSB** driver (inbox, Microsoft-signed `winusb.inf`).
-2. `chatpad360` reads the gamepad **and** chatpad directly over libusb:
-   - chatpad keys -> Windows keystrokes (`SendInput`), with Shift / Green / Orange layers and LEDs
-   - gamepad -> a virtual Xbox 360 controller through **ViGEmBus**, with rumble and player LED passed back
+---
 
-Nothing is written to the controller; it works as before on an Xbox or another PC.
-The protocol (init sequence, keep-alive, key codes, LEDs) comes from
-[xboxdrv](https://github.com/xboxdrv/xboxdrv)'s `chatpad.cpp`.
+## ✨ What it does
 
-## Requirements (already installed on this PC)
-- Python 3.12 (`C:\Program Files\Python312`) with `pyusb libusb-package vgamepad pystray pillow`
-- ViGEm Bus Driver (for the virtual gamepad)
+- ⌨️ **Chatpad → keyboard.** Every key types, including the **green** and **orange** symbols printed on the keys.
+- 🎮 **The controller keeps working in games.** It still shows up as a normal Xbox 360 controller, with rumble.
+- 🖱️ **Mouse mode.** Steer the mouse pointer with the sticks. Hold **Green + Orange** to switch.
+- 🔐 **Works from the moment Windows starts.** Type your password on the sign-in screen, answer UAC prompts and use admin windows.
+- 💡 **The chatpad lights work.** Shift, Green, Orange and People light up, and so does the backlight.
 
-## Usage
+> [!NOTE]
+> **Wired controllers only.** The wireless controller + receiver is a different device and isn't supported.
 
-| What | Command |
+---
+
+## 🚀 Install (2 minutes)
+
+| Step | What to do |
+|:---:|---|
+| **1** | Plug in your wired Xbox 360 controller with the chatpad attached. |
+| **2** | Download the latest **`Chatpad360-x.y.z.zip`** from [**Releases**](https://github.com/brewdium/windows-xbox360chatpadhelper/releases/latest) and unzip it anywhere. |
+| **3** | Double-click **`chatpad360.exe`** and press **Enter** to install. Say **Yes** when Windows asks for permission. |
+| ✅ | Done! Start typing on the chatpad. A keyboard icon appears near the clock. |
+
+> [!TIP]
+> **Windows may warn "Windows protected your PC".** The exe isn't code-signed, which costs money every year.
+> Click **More info → Run anyway**. Or [build it yourself](#-build-from-source) from the source code.
+
+<details>
+<summary><b>What does the installer change on my PC?</b></summary>
+
+<br>
+
+| Change | Why |
 |---|---|
-| Driver in a console | `python -m chatpad360` |
-| Print keys instead of typing them | `python -m chatpad360 --learn` (add `--raw` for USB packets) |
-| Tray app (no console) | `pythonw -m chatpad360.tray` |
-| Start tray app at logon | `powershell -ExecutionPolicy Bypass -File tools\startup.ps1 install` (`uninstall` to undo) |
-| Check every key's code against the keymap | `python tools\confirm_keys.py` |
-| Logic tests (no hardware) | `python tests\test_chatpad.py` |
+| Puts the controller on Microsoft's **WinUSB** driver | Windows' normal Xbox driver hides the chatpad. WinUSB lets this program read it. |
+| Installs the **ViGEm Bus** driver (only if it's missing) | Creates the virtual Xbox 360 controller that games see. |
+| Adds a **background task** that starts at boot (runs as SYSTEM) | So the chatpad also works on the sign-in screen, the lock screen and UAC prompts. |
+| Copies the program to `C:\Program Files\Chatpad360` | |
+| Saves settings in `C:\ProgramData\Chatpad360` | Your keymap and logs. |
 
-Run these from this folder. Only one program can hold the controller at a time, so exit the tray app before
-running `confirm_keys.py` or the console driver. Tray log: `%LOCALAPPDATA%\chatpad360\chatpad360.log`.
+**Nothing is written to the controller.** It still works normally on an Xbox or on another PC.
+Uninstalling undoes every change on this list except ViGEm Bus, which other apps also use.
 
-**While WinUSB is installed, the gamepad only works while the driver is running.**
+</details>
 
-## Driver switching (elevated prompt)
+---
+
+## ⌨️ Using the chatpad
+
+| Do this | And you get |
+|---|---|
+| Press a key | The letter or number on the key |
+| **Hold** Shift / Green / Orange + a key | Capital letter / green symbol / orange symbol |
+| **Tap** Shift / Green / Orange, then a key | The same, for one key only (the modifier's light stays on until then) |
+| **Tap Shift twice** | Caps Lock (tap once more to turn it off) |
+| **Tap People** | Windows key (opens Start) |
+| **Hold People** + a key | Windows shortcut, e.g. People + D = show desktop |
+| Green + ◀ / ▶ | Home / End |
+| Green + Backspace | Delete |
+| Orange + ◀ / ▶ | ▲ Up / ▼ Down |
+| Hold any key | It repeats, like a normal keyboard |
+
+---
+
+## 🖱️ Mouse mode
+
+**Hold Green + Orange together** to switch mouse mode on. Do it again to switch it off.
+The ring of light on the controller spins while mouse mode is on.
+
+| Control | Does |
+|---|---|
+| 🕹️ Left stick | Moves the mouse pointer |
+| 🕹️ Right stick | Scrolls up / down / left / right |
+| **RB** | Left click |
+| **LB** | Right click |
+
+- While mouse mode is on, games don't see the gamepad, so nothing in a game moves by accident.
+- The chatpad still types as normal.
+- To change the pointer speed, scroll speed or deadzone, see [Customise](#-customise).
+
+---
+
+## 🟢 The tray icon
+
+Right-click the keyboard icon near the clock to switch mouse mode, pause typing, edit the keymap or open the logs.
+
+| Icon colour | Meaning |
+|:---:|---|
+| 🟢 Green | Connected, gamepad mode |
+| 🔵 Blue | Connected, mouse mode |
+| 🟡 Yellow | Waiting for the controller (plug it in) |
+| ⚪ Grey | Chatpad typing paused |
+
+---
+
+## 🛠️ Customise
+
+All settings are in one file: **`C:\ProgramData\Chatpad360\keymap.json`**.
+To change them:
+
+1. Tray icon → **Edit keymap**, and save your changes.
+2. Tray icon → **Reload keymap**.
+
+| Section | What it controls |
+|---|---|
+| `green`, `orange` | What each key types with Green / Orange. Use text like `"!"`, or a key like `"vk:home"`. |
+| `base` | What each key does normally |
+| `people_key` | What the People key sends (default `lwin` = Windows key) |
+| `mouse` | `pointer_speed`, `scroll_speed`, `deadzone`, `curve`, `smooth_scroll` |
+| `options` | Key repeat timing, tap-to-latch, double-tap Caps Lock, and whether to create the virtual gamepad |
+
+---
+
+## 🧰 Commands
+
+Run these in a terminal from `C:\Program Files\Chatpad360`, or from the unzipped folder.
+
+| Command | Does |
+|---|---|
+| `chatpad360 status` | Shows what's installed, running and connected |
+| `chatpad360 mouse` | Toggles mouse mode |
+| `chatpad360 pause` / `resume` | Pauses / resumes chatpad typing |
+| `chatpad360 stop` / `start` | Stops / starts the background service |
+| `chatpad360 learn` | Prints what each chatpad key sends, without typing anything |
+| `chatpad360 confirm-keys` | Guided test of every key |
+| `chatpad360 run` | Portable mode: runs in this window without installing |
+| `chatpad360 uninstall` | Removes everything and gives the controller back to Windows |
+
+---
+
+## 🗑️ Uninstall
 
 ```
-python tools\driver_swap.py status    # which driver is the controller on
-python tools\driver_swap.py winusb    # switch to WinUSB (needed by this driver)
-python tools\driver_swap.py revert    # back to Microsoft's xusb22 - stock behaviour
+chatpad360 uninstall
 ```
 
-`winusb` power-cycles the controller's USB port (`tools\cycle_port.py`) so no reboot is needed.
-Manual undo also works: Device Manager -> the controller -> Uninstall device, then unplug/replug.
+Or run `chatpad360.exe` again and choose uninstall. Your controller goes straight back to Windows' normal Xbox driver.
 
-## Key behaviour (configurable in `chatpad360/keymap.json`)
+---
 
-- **Shift / Green / Orange held** -> applies to keys pressed meanwhile.
-- **Tapped on its own** -> one-shot for the next key (LED lit). Tap Shift twice -> Caps Lock (letters only); tap again to clear.
-- **Green / Orange layers** type the symbol printed on the key (Unicode, independent of your keyboard layout).
-  Extras: Green+Left/Right = Home/End, Green+Backspace = Delete, Orange+Left/Right = Up/Down.
-- **People key**: tap = Windows key; hold + key = Win+key (e.g. People+D shows the desktop).
-- Keys auto-repeat when held (the chatpad itself has no repeat).
+## ❓ Troubleshooting
 
-Limitation: like any `SendInput` tool, keystrokes don't reach windows running as administrator unless the
-driver is also elevated.
+<details>
+<summary><b>The gamepad stopped working in games</b></summary>
+
+<br>
+
+While this program is installed, the controller only works as a gamepad while the background service is running.
+
+- Run `chatpad360 status`.
+- If the driver isn't running, run `chatpad360 start`.
+- To go back to stock Windows, run `chatpad360 uninstall`.
+
+</details>
+
+<details>
+<summary><b>The chatpad doesn't type</b></summary>
+
+<br>
+
+1. Run `chatpad360 status`. It should say `connected`.
+2. Push the chatpad firmly into the controller. It should say "chatpad attached" in the log (tray → **Open log folder** → `worker.log`).
+3. Run `chatpad360 stop`, then `chatpad360 learn`, and press some keys. If nothing prints, the chatpad isn't talking to the controller.
+4. When you're done, run `chatpad360 start`.
+
+</details>
+
+<details>
+<summary><b>Some keys type the wrong symbol</b></summary>
+
+<br>
+
+Chatpads were sold with different regional layouts. Edit the `green` and `orange` sections of the keymap to match what's printed on your keys.
+
+</details>
+
+<details>
+<summary><b>"Windows protected your PC" / antivirus warning</b></summary>
+
+<br>
+
+The exe is built automatically by GitHub from this source code, but it isn't code-signed, so Windows doesn't recognise it.
+Click **More info → Run anyway**, or build it yourself.
+
+</details>
+
+---
+
+## 🔧 How it works
+
+```mermaid
+flowchart LR
+    C[Xbox 360 controller<br/>+ chatpad] -- USB / WinUSB --> W[chatpad360 worker]
+    W -- keystrokes / mouse --> Win[Windows<br/>incl. sign-in screen]
+    W -- gamepad --> V[ViGEm virtual<br/>Xbox 360 controller] --> G[Games]
+    G -- rumble --> W
+    T[Tray icon] <-- status / commands --> W
+```
+
+- **Why WinUSB?** Windows' Xbox driver (`xusb22`) only passes the gamepad through. The chatpad talks on a USB channel that driver never exposes.
+- **Where the chatpad protocol comes from:** the start-up sequence, keep-alive, key codes and light commands were figured out by the Linux project [xboxdrv](https://github.com/xboxdrv/xboxdrv).
+
+---
+
+## 🏗️ Build from source
+
+You need [Python 3.12](https://www.python.org/downloads/) on Windows.
+
+```powershell
+pip install -r requirements.txt -r requirements-build.txt
+python build.py              # runs the tests, then builds dist\chatpad360.exe, dist\chatpad360w.exe and the zip
+python -m chatpad360 run     # or run straight from source without building
+```
+
+Every push is built by GitHub Actions. Pushing a tag like `v1.2.3` publishes a release.
+
+---
+
+## 📜 License & credits
+
+- **MIT licensed:** see [LICENSE](LICENSE).
+- **Bundled components:** see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **Chatpad protocol:** thanks to [xboxdrv](https://github.com/xboxdrv/xboxdrv).
+- **Virtual gamepad:** thanks to [ViGEm](https://github.com/nefarius/ViGEmBus) and [vgamepad](https://github.com/yannbouteiller/vgamepad).
+
+*Not affiliated with or endorsed by Microsoft. Xbox and Xbox 360 are trademarks of Microsoft.*

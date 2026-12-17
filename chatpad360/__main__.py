@@ -1,3 +1,5 @@
-from .driver import main
+import sys
 
-main()
+from chatpad360.cli import main
+
+sys.exit(main())

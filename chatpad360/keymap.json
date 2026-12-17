@@ -33,6 +33,15 @@
 
   "people_key": "lwin",
 
+  "mouse": {
+    "_comment": "Mouse mode (hold Green + Orange to toggle). Speeds are per second at full stick.",
+    "pointer_speed": 1600,
+    "scroll_speed": 1500,
+    "deadzone": 7000,
+    "curve": 2.0,
+    "smooth_scroll": false
+  },
+
   "options": {
     "repeat_delay_ms": 500,
     "repeat_interval_ms": 35,

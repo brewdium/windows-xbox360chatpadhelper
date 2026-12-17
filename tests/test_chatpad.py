@@ -1,7 +1,8 @@
 """Logic tests for the chatpad state machine using fake packets (no hardware needed)."""
 import json, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from chatpad360.driver import Chatpad, VK
+from chatpad360.chatpad import Chatpad
+from chatpad360.inject import VK
 
 class FakeKB:
     def __init__(self): self.out = []
@@ -53,4 +54,46 @@ assert kb.out == ["+q", "+a", "-q", "-a"], kb.out
 import time
 cp, kb, _ = mk(); cp.repeat_delay = 0; cp.repeat_interval = 0; cp.packet(0, SPACE, 0); cp.tick(); cp.tick(); cp.packet(0, 0, 0)
 assert kb.out == ["+space", "+space", "+space", "-space"], kb.out
-print("all chatpad logic tests passed")
+# Green + Orange together toggles mouse mode and does not latch either key
+combos = []
+cp, kb, leds = mk(); cp.on_combo = lambda: combos.append(1)
+cp.packet(2, 0, 0); cp.packet(6, 0, 0); cp.packet(4, 0, 0); cp.packet(0, 0, 0); tap(cp, Q)
+assert combos == [1] and kb.out == ["+q", "-q"], (combos, kb.out)
+assert not cp.mods["green"].latched and not cp.mods["orange"].latched
+# both at once in one packet
+combos.clear(); cp.packet(6, 0, 0); cp.packet(0, 0, 0); assert combos == [1]
+
+# Mouse mode: sticks -> pointer/scroll, RB/LB -> left/right click
+import struct
+from chatpad360.mouse import MouseMode
+class FakeMouse:
+    def __init__(self): self.moves, self.wheels, self.hwheels, self.btn = [0, 0], 0, 0, []
+    def move(self, dx, dy): self.moves[0] += dx; self.moves[1] += dy
+    def wheel(self, a): self.wheels += a
+    def hwheel(self, a): self.hwheels += a
+    def button(self, n, p): self.btn.append((n, p))
+    def release_all(self): self.btn.append(("release", False))
+def report(lx=0, ly=0, rx=0, ry=0, b3=0):
+    return bytes([0, 0x14, 0, b3, 0, 0]) + struct.pack("<hhhh", lx, ly, rx, ry) + bytes(6)
+fm = FakeMouse(); mm = MouseMode(fm)
+mm.report(report(lx=32767, ly=32767))          # ignored until enabled? report always updates sticks
+mm.set_enabled(True)
+mm.report(report(lx=32767, ly=32767, ry=32767, rx=-32767, b3=0x02))
+time.sleep(0.3)
+mm.report(report(b3=0x01)); time.sleep(0.05)
+mm.close()
+assert fm.moves[0] > 200 and fm.moves[1] < -200, fm.moves        # right and up
+assert fm.wheels >= 240 and fm.wheels % 120 == 0, fm.wheels      # scroll up, whole notches
+assert fm.hwheels <= -240, fm.hwheels                            # scroll left
+assert ("left", True) in fm.btn and ("left", False) in fm.btn and ("right", True) in fm.btn, fm.btn
+small = MouseMode(FakeMouse()); assert small._shape(5000) == 0.0 and 0 < small._shape(20000) < 1; small.close()
+
+# Control commands
+from chatpad360.driver import State
+from chatpad360.control import handle_command
+st = State()
+assert handle_command(st, "mode toggle")["mode"] == "mouse"
+assert handle_command(st, "mode gamepad")["mode"] == "gamepad"
+assert handle_command(st, "pause")["paused"] is True and handle_command(st, "resume")["paused"] is False
+assert "error" in handle_command(st, "rm -rf")
+print("all tests passed")
