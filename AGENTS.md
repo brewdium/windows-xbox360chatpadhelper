@@ -107,6 +107,8 @@ python -m chatpad360 confirm-keys    # hardware: guided key check
 - **Release:** bump `__version__`, commit, `git tag vX.Y.Z`, push the tag. CI builds and publishes the GitHub Release.
   The tag must match `__version__`; CI checks this.
 - Pinned dependencies are in `requirements.txt` / `requirements-build.txt`.
+- **`pip install vgamepad` launches the ViGEmBus MSI interactively** from its setup.py, which hangs CI and
+  surprises users. Set `VGAMEPAD_SKIP_VIGEMBUS_INSTALL=true` before installing. CI does this in the workflow `env`.
 - The exes are unsigned, so SmartScreen warns. Documented in the README.
 
 ## Conventions

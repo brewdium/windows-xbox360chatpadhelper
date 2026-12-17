@@ -216,6 +216,7 @@ flowchart LR
 You need [Python 3.12](https://www.python.org/downloads/) on Windows.
 
 ```powershell
+$env:VGAMEPAD_SKIP_VIGEMBUS_INSTALL = "true"   # optional: stops pip from launching the ViGEm Bus installer
 pip install -r requirements.txt -r requirements-build.txt
 python build.py              # runs the tests, then builds dist\chatpad360.exe, dist\chatpad360w.exe and the zip
 python -m chatpad360 run     # or run straight from source without building

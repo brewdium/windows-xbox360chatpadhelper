@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # vgamepad's setup.py otherwise launches the ViGEmBus installer interactively and hangs the runner.
+  VGAMEPAD_SKIP_VIGEMBUS_INSTALL: "true"
+
 jobs:
   build:
     runs-on: windows-latest
