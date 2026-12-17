@@ -1,0 +1,43 @@
+{
+  "_comment": "Chatpad layout. 'scancodes': chatpad hardware code (hex) -> key name. 'base': key name -> Windows key. 'green'/'orange': key name -> text typed when that modifier is active (prefix 'vk:' to send a Windows key instead). Missing entries fall back to 'base'. Edit freely; restart the driver to apply.",
+
+  "scancodes": {
+    "17": "1", "16": "2", "15": "3", "14": "4", "13": "5", "12": "6", "11": "7", "67": "8", "66": "9", "65": "0",
+    "27": "q", "26": "w", "25": "e", "24": "r", "23": "t", "22": "y", "21": "u", "76": "i", "75": "o", "64": "p",
+    "37": "a", "36": "s", "35": "d", "34": "f", "33": "g", "32": "h", "31": "j", "77": "k", "72": "l", "62": "comma",
+    "46": "z", "45": "x", "44": "c", "43": "v", "42": "b", "41": "n", "52": "m", "53": "period", "63": "enter",
+    "71": "backspace", "55": "left", "54": "space", "51": "right"
+  },
+
+  "base": {
+    "1": "1", "2": "2", "3": "3", "4": "4", "5": "5", "6": "6", "7": "7", "8": "8", "9": "9", "0": "0",
+    "q": "q", "w": "w", "e": "e", "r": "r", "t": "t", "y": "y", "u": "u", "i": "i", "o": "o", "p": "p",
+    "a": "a", "s": "s", "d": "d", "f": "f", "g": "g", "h": "h", "j": "j", "k": "k", "l": "l", "comma": "comma",
+    "z": "z", "x": "x", "c": "c", "v": "v", "b": "b", "n": "n", "m": "m", "period": "period", "enter": "enter",
+    "backspace": "backspace", "left": "left", "space": "space", "right": "right"
+  },
+
+  "green": {
+    "q": "!", "w": "@", "e": "€", "r": "#", "t": "%", "y": "^", "u": "&", "i": "*", "o": "(", "p": ")",
+    "a": "~", "s": "š", "d": "{", "f": "}", "g": "¨", "h": "/", "j": "'", "k": "[", "l": "]", "comma": ":",
+    "z": "`", "x": "«", "c": "»", "v": "-", "b": "|", "n": "<", "m": ">", "period": "?",
+    "left": "vk:home", "right": "vk:end", "backspace": "vk:delete"
+  },
+
+  "orange": {
+    "q": "¡", "w": "å", "e": "è", "r": "$", "t": "Þ", "y": "ý", "u": "ú", "i": "í", "o": "ó", "p": "=",
+    "a": "á", "s": "ß", "d": "ð", "f": "£", "g": "¥", "h": "\\", "j": "\"", "k": "☺", "l": "ø", "comma": ";",
+    "z": "æ", "x": "œ", "c": "ç", "v": "_", "b": "+", "n": "ñ", "m": "µ", "period": "¿",
+    "left": "vk:up", "right": "vk:down"
+  },
+
+  "people_key": "lwin",
+
+  "options": {
+    "repeat_delay_ms": 500,
+    "repeat_interval_ms": 35,
+    "tap_modifier_latches": true,
+    "double_tap_shift_caps_lock": true,
+    "virtual_gamepad": true
+  }
+}
