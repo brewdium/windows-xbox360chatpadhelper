@@ -36,7 +36,7 @@
   "people_key": "lwin",
 
   "mouse": {
-    "_comment": "Mouse mode (hold Green + Orange to toggle). Speeds are per second at full stick. 'buttons': controller button -> key while in mouse mode (key names as in 'base', plus ctrl, alt, escape, tab, up, down, f1-f12, ctrl+alt+delete, or left_click / right_click / middle_click). Buttons: a b x y back start guide dpad_up dpad_down dpad_left dpad_right left_stick right_stick.",
+    "_comment": "Mouse mode (hold Green + Orange to toggle). Speeds are per second at full stick. 'buttons': controller button -> key while in mouse mode (key names as in 'base', plus ctrl, alt, escape, tab, up, down, f1-f12, combos joined with + like win+tab, ctrl+alt+delete, or left_click / right_click / middle_click). Buttons: a b x y back start guide dpad_up dpad_down dpad_left dpad_right left_stick right_stick left_trigger right_trigger (triggers: pulled past halfway).",
     "pointer_speed": 1600,
     "scroll_speed": 1500,
     "deadzone": 7000,
@@ -44,7 +44,7 @@
     "smooth_scroll": false,
     "buttons": {
       "a": "enter", "x": "ctrl", "y": "alt", "b": "escape", "back": "tab", "start": "ctrl+alt+delete",
-      "right_stick": "middle_click",
+      "right_stick": "middle_click", "left_stick": "win+tab", "left_trigger": "win+d",
       "dpad_up": "up", "dpad_down": "down", "dpad_left": "left", "dpad_right": "right"
     }
   },

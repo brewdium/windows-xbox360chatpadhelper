@@ -49,6 +49,7 @@ VK = {
     "pageup": 0x21, "pagedown": 0x22, "delete": 0x2E, "insert": 0x2D,
     "comma": 0xBC, "period": 0xBE, "lwin": 0x5B, "shift": 0xA0, "ctrl": 0xA2, "alt": 0xA4,
     **{c: ord(c.upper()) for c in "abcdefghijklmnopqrstuvwxyz0123456789"},
+    "win": 0x5B,   # alias for lwin, for combos like "win+tab"
     **{f"f{i}": 0x6F + i for i in range(1, 13)},
 }
 EXTENDED = {0x25, 0x26, 0x27, 0x28, 0x24, 0x23, 0x21, 0x22, 0x2E, 0x2D, 0x5B}

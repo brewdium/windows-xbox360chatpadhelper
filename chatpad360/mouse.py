@@ -4,7 +4,8 @@
   Right stick -> scroll (up/down and left/right)
   RB          -> left click
   LB          -> right click
-  Other buttons -> keyboard keys (see "buttons" below; editable in keymap.json under mouse.buttons)
+  Other buttons -> keyboard keys or key combos like "win+tab" (see "buttons" below; editable in
+                   keymap.json under mouse.buttons). The triggers count as pressed when pulled past halfway.
 """
 import threading
 import time
@@ -17,9 +18,11 @@ BUTTON_BITS = {
     "dpad_up": (2, 0x01), "dpad_down": (2, 0x02), "dpad_left": (2, 0x04), "dpad_right": (2, 0x08),
     "start": (2, 0x10), "back": (2, 0x20), "left_stick": (2, 0x40), "right_stick": (2, 0x80),
     "guide": (3, 0x04), "a": (3, 0x10), "b": (3, 0x20), "x": (3, 0x40), "y": (3, 0x80),
+    "left_trigger": (4, 0), "right_trigger": (5, 0),     # bit 0 = analog (0-255)
 }
+TRIGGER_PRESS, TRIGGER_RELEASE = 128, 64   # hysteresis so a half-pulled trigger doesn't flicker
 # Held, not repeated (modifiers).
-NO_REPEAT = {"ctrl", "alt", "shift", "lwin"}
+NO_REPEAT = {"ctrl", "alt", "shift", "lwin", "win"}
 SAS = "ctrl+alt+delete"
 # Button values that click the mouse instead of pressing a key.
 CLICKS = {"left_click": "left", "right_click": "right", "middle_click": "middle"}
@@ -32,6 +35,7 @@ DEFAULTS = {
     "smooth_scroll": False,  # True = send partial wheel steps (not every app supports this)
     "buttons": {
         "a": "enter", "x": "ctrl", "y": "alt", "b": "escape", "back": "tab", "start": SAS, "right_stick": "middle_click",
+        "left_stick": "win+tab", "left_trigger": "win+d",
         "dpad_up": "up", "dpad_down": "down", "dpad_left": "left", "dpad_right": "right",
     },
     "repeat_delay_ms": 500,
@@ -46,17 +50,17 @@ class MouseMode:
         o = {**DEFAULTS, **(options or {})}
         self.mouse, self.kb, self.on_sas = mouse, keyboard, on_sas
         vk_table = vk_table or {}
-        self.buttons = {}        # name -> (byte, bit, vk code / SAS / click, key name)
+        self.buttons = {}        # name -> (byte, bit, action, key name); action = SAS, a click name, or a tuple of VK codes
         for name, key in (o.get("buttons") or {}).items():
-            key = str(key).lower()
+            key = str(key).lower().replace(" ", "")
             if name not in BUTTON_BITS:
                 continue
             if key == SAS or key in CLICKS:
                 self.buttons[name] = (*BUTTON_BITS[name], key, key)
-            elif key in vk_table:
-                self.buttons[name] = (*BUTTON_BITS[name], vk_table[key], key)
+            elif key and all(k in vk_table for k in key.split("+")):
+                self.buttons[name] = (*BUTTON_BITS[name], tuple(vk_table[k] for k in key.split("+")), key)
         self.held = set()        # button names currently down
-        self.repeat = None       # (vk code, next time)
+        self.repeat = None       # (vk code, next time); only single non-modifier keys repeat
         self.repeat_delay = o["repeat_delay_ms"] / 1000
         self.repeat_interval = o["repeat_interval_ms"] / 1000
         self.speed, self.scroll_speed = o["pointer_speed"], o["scroll_speed"]
@@ -96,7 +100,10 @@ class MouseMode:
             self.mouse.button("left", bool(b[3] & BTN_RB))
             self.mouse.button("right", bool(b[3] & BTN_LB))
             for name, (byte, bit, code, key) in self.buttons.items():
-                down = bool(b[byte] & bit)
+                if bit:
+                    down = bool(b[byte] & bit)
+                else:
+                    down = b[byte] >= (TRIGGER_RELEASE if name in self.held else TRIGGER_PRESS)
                 if down == (name in self.held):
                     continue
                 (self.held.add if down else self.held.discard)(name)
@@ -109,10 +116,11 @@ class MouseMode:
                     continue
                 if not self.kb:
                     continue
-                self.kb.vk(code, up=not down)
-                if down and key not in NO_REPEAT:
-                    self.repeat = (code, time.monotonic() + self.repeat_delay)
-                elif not down and self.repeat and self.repeat[0] == code:
+                for vk in (code if down else reversed(code)):   # combos: press in order, release in reverse
+                    self.kb.vk(vk, up=not down)
+                if down and len(code) == 1 and key not in NO_REPEAT:
+                    self.repeat = (code[0], time.monotonic() + self.repeat_delay)
+                elif not down and self.repeat and self.repeat[0] in code:
                     self.repeat = None
 
     def _shape(self, v):

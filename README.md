@@ -16,7 +16,7 @@
 
 - ⌨️ **Chatpad → keyboard.** Every key types, including the **green** and **orange** symbols printed on the keys.
 - 🎮 **The controller keeps working in games.** It still shows up as a normal Xbox 360 controller, with rumble.
-- 🖱️ **Mouse mode.** Steer the mouse pointer with the sticks, and use the buttons for Enter, Ctrl, Alt, Esc, Tab, arrows, middle click and Ctrl + Alt + Del. Hold **Green + Orange** to switch.
+- 🖱️ **Mouse mode.** Steer the mouse pointer with the sticks, and use the buttons for Enter, Ctrl, Alt, Esc, Tab, arrows, middle click, task view, show desktop and Ctrl + Alt + Del. Hold **Green + Orange** to switch.
 - 🔐 **Works from the moment Windows starts.** Type your password on the sign-in screen, answer UAC prompts and use admin windows.
 - 💡 **The chatpad lights work.** The Shift, Green, Orange and People lights show which modifier is active, and the backlight glows while you type.
 
@@ -85,9 +85,11 @@ The ring of light on the controller spins while mouse mode is on.
 | Control | Does |
 |---|---|
 | 🕹️ Left stick | Moves the mouse pointer |
+| 🕹️ **Click the left stick** | **Task view** (Win + Tab): see all your windows |
 | 🕹️ Right stick | Scrolls up / down / left / right |
 | **RB** | Left click |
 | **LB** | Right click |
+| **LT** (pull) | **Show desktop** (Win + D), like clicking the far right of the taskbar. Pull again to bring the windows back |
 | 🟢 **A** | **Enter** |
 | ✖️ **X** | **Ctrl**, e.g. X + C on the chatpad = copy |
 | 🟡 **Y** | **Alt**, e.g. Y + Back = switch windows |

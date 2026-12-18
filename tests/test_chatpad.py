@@ -104,6 +104,14 @@ mm.report(pad_buttons(b2=0x10)); time.sleep(0.1); mm.report(pad_buttons()); asse
 kbm.out.clear(); mm.report(pad_buttons(b3=0x10)); mm.report(pad_buttons()); assert kbm.out == ["+enter", "-enter"], kbm.out
 mm.report(pad_buttons(b2=0x80)); mm.report(pad_buttons())
 assert [e for e in mm.mouse.btn if e[0] == "middle"] == [("middle", True), ("middle", False)], mm.mouse.btn
+# Combos: left stick click = Win+Tab (press in order, release in reverse, no repeat)
+kbm.out.clear(); mm.report(pad_buttons(b2=0x40)); time.sleep(0.25); mm.report(pad_buttons())
+assert kbm.out == ["+lwin", "+tab", "-tab", "-lwin"], kbm.out
+# Left trigger = Win+D: pressed past halfway, held until below the release point (no flicker)
+def trig(lt): return bytes([0, 0x14, 0, 0, lt, 0]) + bytes(14)
+kbm.out.clear()
+for v in (0, 100, 140, 100, 70, 140, 30, 0): mm.report(trig(v))
+assert kbm.out == ["+lwin", "+d", "-d", "-lwin"], kbm.out
 mm.report(pad_buttons(b3=0x40)); mm.set_enabled(False); assert len(mm.held) == 0                         # leaving releases
 mm.close()
 
