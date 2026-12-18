@@ -14,7 +14,7 @@
 - 🎮 **The controller keeps working in games.** It still shows up as a normal Xbox 360 controller, with rumble.
 - 🖱️ **Mouse mode.** Steer the mouse pointer with the sticks. Hold **Green + Orange** to switch.
 - 🔐 **Works from the moment Windows starts.** Type your password on the sign-in screen, answer UAC prompts and use admin windows.
-- 💡 **The chatpad lights work.** Shift, Green, Orange and People light up, and so does the backlight.
+- 💡 **The chatpad lights work.** The Shift, Green, Orange and People lights show which modifier is active, and the backlight glows while you type.
 
 > [!NOTE]
 > **Wired controllers only.** The wireless controller + receiver is a different device and isn't supported.

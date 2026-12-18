@@ -89,7 +89,7 @@ def _check(ok, what):
 
 
 DIGCF_PRESENT, DIGCF_ALLCLASSES = 0x2, 0x4
-SPDRP_SERVICE, SPDRP_ADDRESS = 0x21, 0x1C
+SPDRP_SERVICE, SPDRP_ADDRESS = 0x04, 0x1C
 CR_SUCCESS = 0
 setupapi.SetupDiGetClassDevsW.restype = ctypes.c_void_p
 setupapi.SetupDiGetClassDevsW.argtypes = [ctypes.c_void_p, wt.LPCWSTR, wt.HWND, wt.DWORD]
@@ -130,21 +130,29 @@ def _reg_prop(h, dev, prop):
     return ctypes.wstring_at(ctypes.addressof(buf))
 
 
+def _parent_id(dev):
+    parent = wt.DWORD()
+    if cfgmgr.CM_Get_Parent(ctypes.byref(parent), dev.DevInst, 0) != CR_SUCCESS:
+        return None
+    b = ctypes.create_unicode_buffer(512)
+    return b.value if cfgmgr.CM_Get_Device_IDW(parent.value, b, 512, 0) == CR_SUCCESS else None
+
+
 def find_controllers():
-    """Instance ids of connected wired Xbox 360 controllers (the composite parent, not IG_xx children)."""
+    """Instance ids of connected *physical* wired Xbox 360 controllers (the composite parent, not IG_xx children).
+
+    ViGEm's virtual Xbox 360 controller uses the same USB ID, but hangs off ROOT\\SYSTEM\\... instead of a
+    USB hub. It must never be touched (switching it to WinUSB would break the virtual gamepad).
+    """
     pre = HWID_PREFIX.upper() + "\\"
-    return [iid for iid, _, _ in _devices() if iid.upper().startswith(pre)]
+    return [iid for iid, dev, _ in _devices()
+            if iid.upper().startswith(pre) and (_parent_id(dev) or "").upper().startswith("USB\\")]
 
 
 def _info(iid):
     for i, dev, h in _devices():
         if i.upper() == iid.upper():
-            parent = wt.DWORD()
-            pid = None
-            if cfgmgr.CM_Get_Parent(ctypes.byref(parent), dev.DevInst, 0) == CR_SUCCESS:
-                b = ctypes.create_unicode_buffer(512)
-                if cfgmgr.CM_Get_Device_IDW(parent.value, b, 512, 0) == CR_SUCCESS:
-                    pid = b.value
+            pid = _parent_id(dev)
             st, prob = wt.ULONG(), wt.ULONG()
             ok = cfgmgr.CM_Get_DevNode_Status(ctypes.byref(st), ctypes.byref(prob), dev.DevInst, 0) == CR_SUCCESS
             return {"service": _reg_prop(h, dev, SPDRP_SERVICE) or "", "address": _reg_prop(h, dev, SPDRP_ADDRESS),

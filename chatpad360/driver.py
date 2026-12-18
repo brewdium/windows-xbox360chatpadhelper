@@ -8,6 +8,7 @@ import json
 import struct
 import threading
 import time
+import types
 
 import libusb_package
 import usb.core
@@ -60,11 +61,40 @@ class State:
         return {"status": self.status, "paused": self.paused, "mode": self.mode}
 
 
+def _closable_pad_class():
+    """vgamepad only removes its virtual controller in __del__, which may run late (or never, if anything
+    still holds a reference). A stale virtual pad then blocks creating a new one after a reconnect
+    (VIGEM_ERROR_TARGET_NOT_PLUGGED_IN) and games see a dead controller. So remove it explicitly."""
+    import vgamepad
+    import vgamepad.win.vigem_client as vcli
+
+    class ClosablePad(vgamepad.VX360Gamepad):
+        _closed = False
+
+        def close(self):
+            if self._closed:
+                return
+            self._closed = True
+            if getattr(self, "cmp_func", None) is not None:
+                try:
+                    self.unregister_notification()
+                except Exception:
+                    pass
+                self.cmp_func = None
+            if getattr(self, "_devicep", None):
+                vcli.vigem_target_remove(self._busp, self._devicep)
+                vcli.vigem_target_free(self._devicep)
+
+        def __del__(self):
+            self.close()
+
+    return ClosablePad
+
+
 class VirtualPad:
     def __init__(self, controller):
-        import vgamepad
         self.ctrl = controller
-        self.pad = vgamepad.VX360Gamepad()
+        self.pad = _closable_pad_class()()
         self.pad.register_notification(callback_function=self._notify)
         self.last = None
         self.player = 0
@@ -93,11 +123,9 @@ class VirtualPad:
         self.pad.update()
 
     def close(self):
-        try:
-            self.pad.unregister_notification()
-        except Exception:
-            pass
-        del self.pad
+        pad, self.pad = self.pad, None
+        if pad is not None:
+            pad.close()
 
 
 class Controller:
@@ -199,7 +227,7 @@ class Controller:
             pass
 
 
-def pad_loop(c, vpad, mousemode, state):
+def pad_loop(c, slot, mousemode, state):
     while c.alive:
         b = c.read(EP_PAD_IN)
         if not b:
@@ -209,8 +237,8 @@ def pad_loop(c, vpad, mousemode, state):
         if b[0] == 0x00 and len(b) >= 14:
             if state.mode == "mouse":
                 mousemode.report(b)
-            elif vpad:
-                vpad.report(b)
+            elif slot.vpad:
+                slot.vpad.report(b)
         elif b[0] == 0x08 and len(b) >= 3:
             attached = bool(b[2] & 0x01)
             if attached != c.chatpad_attached:
@@ -269,13 +297,32 @@ def run(args, state=None):
             continue
         waiting_logged = False
         log(f"controller connected (bcdDevice 0x{dev.bcdDevice:04x})")
-        vpad = None
-        if use_pad:
-            try:
-                vpad = VirtualPad(c)
+        slot = types.SimpleNamespace(vpad=None)
+
+        def status_text():
+            return "connected" + ("" if slot.vpad or not use_pad else ", no virtual gamepad yet")
+
+        def create_pad():
+            """Create the virtual gamepad, retrying every few seconds if ViGEmBus isn't ready."""
+            failures = 0
+            while c.alive and not state.stop.is_set():
+                try:
+                    vp = VirtualPad(c)
+                except Exception as e:
+                    failures += 1
+                    if failures in (1, 10) or failures % 60 == 0:
+                        log(f"virtual gamepad unavailable (attempt {failures}, retrying): {e}")
+                    time.sleep(5)
+                    continue
+                if not c.alive:
+                    vp.close()
+                    return
+                if state.mode == "mouse":
+                    vp.neutral()
+                slot.vpad = vp
                 log("virtual Xbox 360 gamepad created")
-            except Exception as e:
-                log("virtual gamepad unavailable (is ViGEmBus installed?):", e)
+                state.set_status(status_text())
+                return
 
         kb = inject.Keyboard(dry_run=args.learn, state=state)
         mousemode = MouseMode(inject.Mouse(dry_run=args.learn), cfg.get("mouse"))
@@ -285,11 +332,11 @@ def run(args, state=None):
             mousemode.set_enabled(mode == "mouse")
             c.ring_follows_player = mode == "gamepad"
             if mode == "mouse":
-                if vpad:
-                    vpad.neutral()
+                if slot.vpad:
+                    slot.vpad.neutral()
                 c.ring(RING_ROTATING)
             else:
-                c.player_led(vpad.player if vpad else 0)
+                c.player_led(slot.vpad.player if slot.vpad else 0)
 
         state.on_mode = apply_mode
         chatpad = Chatpad(cfg, kb, c.set_led, learn=args.learn, on_combo=state.toggle_mode)
@@ -297,11 +344,13 @@ def run(args, state=None):
         c.init_chatpad()
         apply_mode(state.mode)
         threads = [threading.Thread(target=f, args=a, daemon=True) for f, a in
-                   ((c.keepalive_loop, ()), (pad_loop, (c, vpad, mousemode, state)), (chat_loop, (c, chatpad)))]
+                   ((c.keepalive_loop, ()), (pad_loop, (c, slot, mousemode, state)), (chat_loop, (c, chatpad)))]
+        if use_pad:
+            threads.append(threading.Thread(target=create_pad, daemon=True))
         for t in threads:
             t.start()
         log("ready" + (" (learn mode: keys are printed, not typed)" if args.learn else ""))
-        state.set_status("connected" + ("" if vpad or not use_pad else ", no virtual gamepad"))
+        state.set_status(status_text())
         state.reload.clear()
         try:
             while c.alive and not state.stop.is_set() and not state.reload.is_set():
@@ -314,8 +363,9 @@ def run(args, state=None):
             chatpad.reset()
             mousemode.close()
             c.close()
-            if vpad:
-                vpad.close()
+            if slot.vpad:
+                slot.vpad.close()
+                slot.vpad = None
         if state.reload.is_set():
             log("reloading keymap")
         elif not state.stop.is_set():
