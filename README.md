@@ -84,14 +84,14 @@ The ring of light on the controller spins while mouse mode is on.
 | 🕹️ Right stick | Scrolls up / down / left / right |
 | **RB** | Left click |
 | **LB** | Right click |
-| ✖️ **X** (hold) | **Ctrl**, e.g. hold X + tap C on the chatpad = copy |
-| 🟡 **Y** (hold) | **Alt**, e.g. hold Y + tap Back = switch windows |
+| ✖️ **X** | **Ctrl**, e.g. X + C on the chatpad = copy |
+| 🟡 **Y** | **Alt**, e.g. Y + Back = switch windows |
 | 🔴 **B** | **Esc** |
 | ⬅️ **Back** | **Tab** |
 | ▶️ **Start** | **Ctrl + Alt + Del** |
 | ✚ **D-pad** | Arrow keys ▲ ▼ ◀ ▶ |
 
-- Hold B, Back or a D-pad direction and it repeats, like a keyboard key.
+- Every button acts like the real key: press and hold it as long as you like (great for keyboard games), and B, Back and the D-pad repeat when held.
 - While mouse mode is on, games don't see the gamepad, so nothing in a game moves by accident.
 - The chatpad still types as normal.
 - To change the pointer speed, scroll speed or deadzone, see [Customise](#-customise).
