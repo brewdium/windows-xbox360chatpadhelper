@@ -71,6 +71,13 @@ def _closable_pad_class():
     class ClosablePad(vgamepad.VX360Gamepad):
         _closed = False
 
+        def __init__(self):
+            try:
+                super().__init__()
+            except Exception:
+                self.close()  # the target may already be plugged in; don't leave a ghost pad behind
+                raise
+
         def close(self):
             if self._closed:
                 return
@@ -95,7 +102,18 @@ class VirtualPad:
     def __init__(self, controller):
         self.ctrl = controller
         self.pad = _closable_pad_class()()
-        self.pad.register_notification(callback_function=self._notify)
+        # Right after plug-in ViGEm often refuses the rumble callback with VIGEM_ERROR_TARGET_NOT_PLUGGED_IN
+        # for a moment. Retry briefly; if it still fails, unplug the pad so a later retry doesn't add a second one.
+        for attempt in range(20):
+            try:
+                self.pad.register_notification(callback_function=self._notify)
+                break
+            except Exception:
+                self.pad.cmp_func = None
+                if attempt == 19:
+                    self.pad.close()
+                    raise
+                time.sleep(0.25)
         self.last = None
         self.player = 0
 
@@ -154,7 +172,8 @@ class Controller:
         try:
             self.dev.write(EP_PAD_OUT, bytes(data), timeout=500)
         except usb.core.USBError as e:
-            log("gamepad write failed:", e)
+            if self.alive:  # after a disconnect these are expected
+                log("gamepad write failed:", e)
 
     def rumble(self, large, small):
         self.write_pad([0x00, 0x08, 0x00, large, small, 0x00, 0x00, 0x00])
@@ -185,7 +204,8 @@ class Controller:
         try:
             self.ctrl(0x41, 0x00, LED[name][0 if on else 1], 0x0002)
         except usb.core.USBError as e:
-            log("led write failed:", e)
+            if self.alive:
+                log("led write failed:", e)
 
     def keepalive_loop(self):
         """The chatpad goes quiet unless it gets 0x1F / 0x1E alternately about once a second."""

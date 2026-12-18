@@ -88,6 +88,11 @@ Wireless controllers and receivers are **not** supported. They use a different p
   service would switch the virtual pad to WinUSB.
 - vgamepad only removes its target in `__del__`. `driver.VirtualPad.close()` removes it explicitly, otherwise a
   reconnect fails with `VIGEM_ERROR_TARGET_NOT_PLUGGED_IN`.
+- Right after a pad is plugged in, ViGEm can briefly refuse the rumble callback (`register_notification`) with
+  `VIGEM_ERROR_TARGET_NOT_PLUGGED_IN`. `VirtualPad` retries for ~5 s and **removes the pad on any failure**:
+  a failed attempt that leaves its target plugged in becomes a ghost second controller.
+- Reconnects are tested by software port cycles (`winusb.cycle_port`), which look like a real unplug/replug to Windows.
+  Expect about 3 s from replug to typing.
 
 ## Testing
 
