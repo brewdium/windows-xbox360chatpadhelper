@@ -10,6 +10,8 @@
 import threading
 import time
 
+from .log import log
+
 # Gamepad report byte 3 bits
 BTN_LB, BTN_RB = 0x01, 0x02
 
@@ -54,11 +56,14 @@ class MouseMode:
         for name, key in (o.get("buttons") or {}).items():
             key = str(key).lower().replace(" ", "")
             if name not in BUTTON_BITS:
+                log(f"keymap: unknown controller button {name!r} in mouse.buttons (ignored)")
                 continue
             if key == SAS or key in CLICKS:
                 self.buttons[name] = (*BUTTON_BITS[name], key, key)
             elif key and all(k in vk_table for k in key.split("+")):
                 self.buttons[name] = (*BUTTON_BITS[name], tuple(vk_table[k] for k in key.split("+")), key)
+            elif vk_table:
+                log(f"keymap: mouse.buttons {name!r}: unknown key {key!r} (ignored)")
         self.held = set()        # button names currently down
         self.repeat = None       # (vk code, next time); only single non-modifier keys repeat
         self.repeat_delay = o["repeat_delay_ms"] / 1000

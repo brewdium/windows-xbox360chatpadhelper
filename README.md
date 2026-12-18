@@ -234,10 +234,15 @@ You need [Python 3.12](https://www.python.org/downloads/) on Windows.
 
 ```powershell
 $env:VGAMEPAD_SKIP_VIGEMBUS_INSTALL = "true"   # optional: stops pip from launching the ViGEm Bus installer
-pip install -r requirements.txt -r requirements-build.txt
+pip install -r requirements.txt -r requirements-build.txt -r requirements-dev.txt
+python -m pytest             # run the tests (no controller needed)
 python build.py              # runs the tests, then builds dist\chatpad360.exe, dist\chatpad360w.exe and the zip
 python -m chatpad360 run     # or run straight from source without building
 ```
+
+> [!NOTE]
+> **Tests:** the pytest suite needs no controller and is safe to run on a PC that has the helper installed (it never types,
+> touches the registry or changes drivers). The build fails if test coverage drops below **80%**.
 
 Every push is built by GitHub Actions. Pushing a tag like `v1.2.3` publishes a release.
 

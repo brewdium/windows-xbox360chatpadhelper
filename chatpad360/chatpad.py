@@ -15,6 +15,13 @@ MOD_NAMES = ((MOD_SHIFT, "shift"), (MOD_GREEN, "green"), (MOD_ORANGE, "orange"),
 COMBO_MOUSE = MOD_GREEN | MOD_ORANGE   # hold Green + Orange together: toggle mouse mode
 
 
+def _upper(s):
+    """Shifted version of a symbol, but only if it stays one character of the same kind:
+    'ß'.upper() is 'SS' and 'µ'.upper() is a Greek capital Mu, so those are kept as they are."""
+    up = s.upper()
+    return up if len(up) == len(s) and up.lower() == s else s
+
+
 class Modifier:
     def __init__(self, name):
         self.name, self.held, self.latched, self.locked, self.used = name, False, False, False, False
@@ -42,6 +49,7 @@ class Chatpad:
         self.repeat = None          # (scancode, action, next_time)
         self.people_win_down = False
         self.leds = {}
+        self.bad_names = set()      # keymap entries that name a key that doesn't exist (logged once)
         self.lock = threading.Lock()
 
     # -- packet entry point
@@ -109,20 +117,31 @@ class Chatpad:
             if m.latched:
                 other.latched = False
 
+    def _vk(self, vk_name):
+        code = VK.get(vk_name)
+        if code is None and vk_name not in self.bad_names:
+            self.bad_names.add(vk_name)
+            log(f"keymap: unknown key name {vk_name!r} (ignored; fix it in keymap.json)")
+        return code
+
     def _resolve(self, name):
-        """Returns ('vk', code, shift_needed) or ('text', str)."""
+        """Returns ('vk', code, shift_needed), ('text', str), or None if the keymap entry is invalid."""
         shift, green, orange = self.mods["shift"], self.mods["green"], self.mods["orange"]
         layer = self.orange_map if orange.active else self.green_map if green.active else None
         if layer is not None and name in layer:
-            v = layer[name]
+            v = str(layer[name])
             if v.startswith("vk:"):
-                return ("vk", VK[v[3:]], shift.active)
+                code = self._vk(v[3:])
+                return ("vk", code, shift.active) if code is not None else None
             if shift.active or shift.locked:
-                v = v.upper()
+                v = _upper(v)
             return ("text", v)
         vk_name = self.base.get(name, name)
+        code = self._vk(vk_name)
+        if code is None:
+            return None
         shift_needed = shift.active or (shift.locked and len(vk_name) == 1 and vk_name.isalpha())
-        return ("vk", VK[vk_name], shift_needed)
+        return ("vk", code, shift_needed)
 
     def _key_press(self, code):
         name = self.codes.get(code)
@@ -133,6 +152,8 @@ class Chatpad:
             if m.held:
                 m.used = True
         action = self._resolve(name)
+        if action is None:
+            return
         if self.learn:
             log(f"[learn] key {name!r} (0x{code:02x}) -> {action}")
         else:

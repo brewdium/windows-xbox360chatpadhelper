@@ -273,7 +273,8 @@ def _allow_sas():
 def _restore_sas():
     import winreg
     try:
-        with _reg(OUR_KEY, winreg.KEY_READ) as k:
+        # OpenKey, not CreateKeyEx: just looking must not leave an empty HKLM\SOFTWARE\Chatpad360 behind.
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, OUR_KEY, 0, winreg.KEY_READ | winreg.KEY_WOW64_64KEY) as k:
             old = winreg.QueryValueEx(k, "PreviousSoftwareSASGeneration")[0]
     except OSError:
         return                       # we never changed it

@@ -1,7 +1,8 @@
-"""Build the release: run tests, build both exes with PyInstaller, and zip them.
+"""Build the release: run the tests (80% coverage required), build both exes with PyInstaller, and zip them.
 
-    python build.py            -> dist/chatpad360.exe, dist/chatpad360w.exe, dist/Chatpad360-<version>.zip
-Used both locally and by .github/workflows/build.yml.
+    python build.py               -> dist/chatpad360.exe, dist/chatpad360w.exe, dist/Chatpad360-<version>.zip
+    python build.py --skip-tests  -> build only (CI runs the tests as their own step first)
+Used both locally and by .github/workflows/build.yml. Needs requirements-dev.txt for the tests.
 """
 import os
 import shutil
@@ -33,8 +34,9 @@ VERSION_INFO = """VSVersionInfo(
 
 def main():
     os.chdir(ROOT)
-    print("== tests")
-    subprocess.run([sys.executable, "tests/test_chatpad.py"], check=True)
+    if "--skip-tests" not in sys.argv:
+        print("== tests (coverage must be at least 80%, see pyproject.toml)")
+        subprocess.run([sys.executable, "-m", "pytest", "-q"], check=True)
 
     parts = [int(x) for x in __version__.split(".")[:3]] + [0]
     with open("version_info.txt", "w", encoding="utf-8") as f:

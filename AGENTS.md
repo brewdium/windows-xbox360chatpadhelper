@@ -74,7 +74,8 @@ Wireless controllers and receivers are **not** supported. They use a different p
 | `chatpad360/confirm_keys.py` | Guided per-key hardware check |
 | `chatpad360/keymap.json` | Default keymap and options (bundled into the exe) |
 | `chatpad360/paths.py` | Frozen vs source paths, install/data dirs, `self_command()` |
-| `tests/test_chatpad.py` | Hardware-free tests: key logic, combo, mouse mode, control commands |
+| `tests/` | pytest suite, hardware-free, one file per module (`test_<module>.py`). `conftest.py` has the shared fakes and the safety fixture |
+| `pyproject.toml` | pytest and coverage settings, including the **80% minimum** (`fail_under`) |
 | `docs/chatpad-cheat-sheet.jpg` | Shortcut cheat sheet shown at the top of the README (an image, made with an AI image tool) |
 | `chatpad360.spec`, `build.py`, `run_chatpad360.py` | PyInstaller build (two exes from one Analysis) and zip |
 | `.github/workflows/build.yml` | CI: tests + build on every push. Tag `v*` → GitHub Release |
@@ -111,13 +112,22 @@ Wireless controllers and receivers are **not** supported. They use a different p
 ## Testing
 
 ```powershell
-python tests\test_chatpad.py         # hardware-free; must pass (CI runs it)
+pip install -r requirements-dev.txt  # pytest, pytest-cov
+python -m pytest                     # the full suite with branch coverage; fails below 80% (CI enforces this)
 python -m chatpad360 status          # what's installed / connected
 python -m chatpad360 learn           # hardware: prints keys instead of typing (stop the service first)
 python -m chatpad360 run --raw       # hardware: run in console with USB packet dump
 python -m chatpad360 confirm-keys    # hardware: guided key check
 ```
 
+- **The suite is hardware-free and safe to run on a PC with the service installed.** The autouse `safety` fixture in
+  `tests/conftest.py` replaces `user32` (nothing is typed), `sas.dll`, every system command (`schtasks`, `msiexec`,
+  `icacls`, `pnputil`, PowerShell), UAC elevation and the driver-changing SetupAPI/newdev/kernel32 calls, and moves the
+  control port so tests never talk to the real service. Keep it that way: new code that touches the system needs a fake.
+- **Every change needs tests.** Coverage is ~99% with branch coverage; CI fails under 80%. Don't lower `fail_under`,
+  and don't use `# pragma: no cover` to get past it.
+- Timing: Windows' `time.monotonic()` ticks every ~15 ms. Tests that wait should wait well past that, or use
+  `conftest.wait_for()`. Loops with long sleeps get `conftest.fast_time()` patched in.
 - Only **one** process can claim the controller. Stop the service (`chatpad360 stop`, admin) before using `run`, `learn` or `confirm-keys`.
 - Logs:
   - Service and worker: `C:\ProgramData\Chatpad360\logs\` (`service.log`, `worker.log`).
@@ -127,11 +137,12 @@ python -m chatpad360 confirm-keys    # hardware: guided key check
 
 ## Build & release
 
-- `python build.py` runs the tests, writes `version_info.txt` from `chatpad360/__init__.py:__version__`,
+- `python build.py` runs the tests (pytest, 80% coverage minimum), writes `version_info.txt` from `chatpad360/__init__.py:__version__`,
   runs PyInstaller (`chatpad360.spec`), and zips `dist/Chatpad360-<version>.zip`.
 - **Release checklist:**
   1. Bump `__version__` in `chatpad360/__init__.py`.
   2. Update the version in the README's install step (`Chatpad360-X.Y.Z.zip`). The tests fail if it doesn't match `__version__`.
+     Run `python -m pytest` before tagging.
   3. If shortcuts changed, the cheat sheet image is out of date: tell the user (see Conventions).
   4. Commit, `git tag -a vX.Y.Z -m vX.Y.Z`, push the commit and the tag. CI builds and publishes the GitHub Release.
      The tag must match `__version__`; CI checks this.

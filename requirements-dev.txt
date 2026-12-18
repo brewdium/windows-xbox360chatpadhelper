@@ -1,0 +1,4 @@
+# Test tools (CI installs these). Run the tests with: python -m pytest
+pytest==9.2.0
+pytest-cov==7.1.0
+coverage==7.18.0

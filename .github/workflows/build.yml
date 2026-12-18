@@ -27,7 +27,7 @@ jobs:
           cache: pip
 
       - name: Install dependencies
-        run: python -m pip install -r requirements.txt -r requirements-build.txt
+        run: python -m pip install -r requirements.txt -r requirements-build.txt -r requirements-dev.txt
 
       - name: Check tag matches version
         if: startsWith(github.ref, 'refs/tags/v')
@@ -36,8 +36,12 @@ jobs:
           $v = python -c "import chatpad360; print(chatpad360.__version__)"
           if ("v$v" -ne "${{ github.ref_name }}") { throw "Tag ${{ github.ref_name }} does not match __version__ $v" }
 
-      - name: Test and build
-        run: python build.py
+      # Fails the pipeline if any test fails or coverage drops below 80% (fail_under in pyproject.toml).
+      - name: Tests (at least 80% coverage)
+        run: python -m pytest
+
+      - name: Build
+        run: python build.py --skip-tests
 
       - uses: actions/upload-artifact@v7
         with:

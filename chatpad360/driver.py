@@ -255,10 +255,13 @@ def pad_loop(c, slot, mousemode, state):
         if c.raw:
             log("PAD ", b.hex(" "))
         if b[0] == 0x00 and len(b) >= 14:
-            if state.mode == "mouse":
-                mousemode.report(b)
-            elif slot.vpad:
-                slot.vpad.report(b)
+            try:
+                if state.mode == "mouse":
+                    mousemode.report(b)
+                elif slot.vpad:
+                    slot.vpad.report(b)
+            except Exception as e:        # never let one bad report stop the gamepad for good
+                log("gamepad report failed:", repr(e))
         elif b[0] == 0x08 and len(b) >= 3:
             attached = bool(b[2] & 0x01)
             if attached != c.chatpad_attached:
@@ -277,7 +280,10 @@ def chat_loop(c, chatpad):
         if c.raw:
             log("CHAT", b.hex(" "))
         if len(b) >= 4 and b[0] == 0x00:
-            chatpad.packet(b[1], b[2], b[3])
+            try:
+                chatpad.packet(b[1], b[2], b[3])
+            except Exception as e:        # never let one bad packet stop the chatpad for good
+                log("chatpad packet failed:", repr(e))
 
 
 def find_device():
@@ -298,7 +304,10 @@ def load_keymap(path=None):
 
 
 def _merge(default, user):
-    if not isinstance(default, dict) or not isinstance(user, dict):
+    if isinstance(default, dict) and not isinstance(user, dict):
+        log(f"keymap: expected a {{...}} section, got {user!r}; using the default")
+        return default
+    if not isinstance(default, dict):
         return user
     out = dict(default)
     for k, v in user.items():
