@@ -83,6 +83,7 @@ Wireless controllers and receivers are **not** supported. They use a different p
 - **Gamepad out:** rumble `00 08 00 LL SS 00 00 00`; ring LED `01 03 NN` (06–09 = player 1–4, 0A = rotating, used for mouse mode).
 - All 47 scancodes in `keymap.json` were confirmed on hardware. The green/orange legends match a US chatpad.
 - All four modifier LEDs and the backlight-on-keypress (`0x1B`) were confirmed on hardware.
+- Confirmed on hardware with the installed service (v0.1.1): typing on the sign-in screen, mouse mode with the default speeds, and recovery after a real unplug/replug through a USB switcher.
 - **ViGEm's virtual X360 pad has the same USB ID (`045E:028E`, instance `…\01`)** but its parent is `ROOT\SYSTEM\…`.
   `winusb.find_controllers()` only returns devices whose parent is a USB hub. Never relax this, or the
   service would switch the virtual pad to WinUSB.
