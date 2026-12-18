@@ -18,6 +18,8 @@
   },
 
   "green": {
+    "1": "vk:f1", "2": "vk:f2", "3": "vk:f3", "4": "vk:f4", "5": "vk:f5",
+    "6": "vk:f6", "7": "vk:f7", "8": "vk:f8", "9": "vk:f9", "0": "vk:f10",
     "q": "!", "w": "@", "e": "€", "r": "#", "t": "%", "y": "^", "u": "&", "i": "*", "o": "(", "p": ")",
     "a": "~", "s": "š", "d": "{", "f": "}", "g": "¨", "h": "/", "j": "'", "k": "[", "l": "]", "comma": ":",
     "z": "`", "x": "«", "c": "»", "v": "-", "b": "|", "n": "<", "m": ">", "period": "?",
@@ -34,12 +36,16 @@
   "people_key": "lwin",
 
   "mouse": {
-    "_comment": "Mouse mode (hold Green + Orange to toggle). Speeds are per second at full stick.",
+    "_comment": "Mouse mode (hold Green + Orange to toggle). Speeds are per second at full stick. 'buttons': controller button -> key while in mouse mode (key names as in 'base', plus ctrl, alt, escape, tab, up, down, f1-f12, or ctrl+alt+delete). Buttons: a b x y back start guide dpad_up dpad_down dpad_left dpad_right left_stick right_stick.",
     "pointer_speed": 1600,
     "scroll_speed": 1500,
     "deadzone": 7000,
     "curve": 2.0,
-    "smooth_scroll": false
+    "smooth_scroll": false,
+    "buttons": {
+      "x": "ctrl", "y": "alt", "b": "escape", "back": "tab", "start": "ctrl+alt+delete",
+      "dpad_up": "up", "dpad_down": "down", "dpad_left": "left", "dpad_right": "right"
+    }
   },
 
   "options": {

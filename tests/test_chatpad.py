@@ -76,7 +76,7 @@ class FakeMouse:
 def report(lx=0, ly=0, rx=0, ry=0, b3=0):
     return bytes([0, 0x14, 0, b3, 0, 0]) + struct.pack("<hhhh", lx, ly, rx, ry) + bytes(6)
 fm = FakeMouse(); mm = MouseMode(fm)
-mm.report(report(lx=32767, ly=32767))          # ignored until enabled? report always updates sticks
+mm.report(report(lx=32767, ly=32767))          # ignored until enabled
 mm.set_enabled(True)
 mm.report(report(lx=32767, ly=32767, ry=32767, rx=-32767, b3=0x02))
 time.sleep(0.3)
@@ -86,6 +86,35 @@ assert fm.moves[0] > 200 and fm.moves[1] < -200, fm.moves        # right and up
 assert fm.wheels >= 240 and fm.wheels % 120 == 0, fm.wheels      # scroll up, whole notches
 assert fm.hwheels <= -240, fm.hwheels                            # scroll left
 assert ("left", True) in fm.btn and ("left", False) in fm.btn and ("right", True) in fm.btn, fm.btn
+# Mouse mode: controller buttons -> keys (X = ctrl held, B = escape with repeat, D-pad = arrows, Start = Ctrl+Alt+Del)
+def pad_buttons(b2=0, b3=0):
+    return bytes([0, 0x14, b2, b3, 0, 0]) + bytes(14)
+kbm, sas = FakeKB(), []
+mm = MouseMode(FakeMouse(), {"repeat_delay_ms": 100, "repeat_interval_ms": 30}, keyboard=kbm, vk_table=VK, on_sas=lambda: sas.append(1))
+mm.report(pad_buttons(b3=0x40)); assert kbm.out == [], kbm.out   # ignored while disabled
+kbm.out.clear(); mm.set_enabled(True)
+mm.report(pad_buttons(b3=0x40)); mm.report(pad_buttons()); assert kbm.out == ["+ctrl", "-ctrl"], kbm.out
+kbm.out.clear(); mm.report(pad_buttons(b3=0x20)); time.sleep(0.25); mm.report(pad_buttons())
+assert kbm.out[0] == "+escape" and kbm.out.count("+escape") >= 3 and kbm.out[-1] == "-escape", kbm.out   # repeats
+kbm.out.clear(); mm.report(pad_buttons(b3=0x80)); time.sleep(0.25); mm.report(pad_buttons())
+assert kbm.out == ["+alt", "-alt"], kbm.out                                                              # modifiers don't repeat
+kbm.out.clear(); mm.report(pad_buttons(b2=0x01 | 0x08)); mm.report(pad_buttons(b2=0x20)); mm.report(pad_buttons())
+assert sorted(kbm.out[:2]) == ["+right", "+up"] and "+tab" in kbm.out and "-tab" in kbm.out, kbm.out
+mm.report(pad_buttons(b2=0x10)); time.sleep(0.1); mm.report(pad_buttons()); assert sas == [1], sas
+mm.report(pad_buttons(b3=0x40)); mm.set_enabled(False); assert len(mm.held) == 0                         # leaving releases
+mm.close()
+
+# Green + number = F1..F10
+cp, kb, _ = mk(); cp.packet(2, 0, 0); tap(cp, 0x17, 2); tap(cp, 0x65, 2); cp.packet(0, 0, 0)
+assert kb.out == ["+f1", "-f1", "+f10", "-f10"], kb.out
+
+# An older keymap gets new defaults filled in, but keeps its own changes
+from chatpad360.driver import _merge
+merged = _merge(cfg, {"green": {"q": "?"}, "mouse": {"pointer_speed": 99}})
+assert merged["green"]["q"] == "?" and merged["green"]["1"] == "vk:f1" and merged["mouse"]["pointer_speed"] == 99
+assert merged["mouse"]["buttons"]["x"] == "ctrl"
+assert _merge(cfg, {"mouse": {"buttons": {"a": "enter"}}})["mouse"]["buttons"] == {"a": "enter"}
+
 small = MouseMode(FakeMouse()); assert small._shape(5000) == 0.0 and 0 < small._shape(20000) < 1; small.close()
 
 # Control commands

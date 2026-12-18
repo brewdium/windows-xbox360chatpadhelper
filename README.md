@@ -12,7 +12,7 @@
 
 - ⌨️ **Chatpad → keyboard.** Every key types, including the **green** and **orange** symbols printed on the keys.
 - 🎮 **The controller keeps working in games.** It still shows up as a normal Xbox 360 controller, with rumble.
-- 🖱️ **Mouse mode.** Steer the mouse pointer with the sticks. Hold **Green + Orange** to switch.
+- 🖱️ **Mouse mode.** Steer the mouse pointer with the sticks, and use the buttons for Ctrl, Alt, Esc, Tab, arrows and Ctrl + Alt + Del. Hold **Green + Orange** to switch.
 - 🔐 **Works from the moment Windows starts.** Type your password on the sign-in screen, answer UAC prompts and use admin windows.
 - 💡 **The chatpad lights work.** The Shift, Green, Orange and People lights show which modifier is active, and the backlight glows while you type.
 
@@ -46,6 +46,7 @@
 | Adds a **background task** that starts at boot (runs as SYSTEM) | So the chatpad also works on the sign-in screen, the lock screen and UAC prompts. |
 | Copies the program to `C:\Program Files\Chatpad360` | |
 | Saves settings in `C:\ProgramData\Chatpad360` | Your keymap and logs. |
+| Allows background services to send **Ctrl + Alt + Del** (a Windows policy, only if it's off) | So the Start button can press Ctrl + Alt + Del in mouse mode. Windows ignores a faked one otherwise. |
 
 **Nothing is written to the controller.** It still works normally on an Xbox or on another PC.
 Uninstalling undoes every change on this list except ViGEm Bus, which other apps also use.
@@ -67,6 +68,7 @@ Uninstalling undoes every change on this list except ViGEm Bus, which other apps
 | Green + ◀ / ▶ | Home / End |
 | Green + Backspace | Delete |
 | Orange + ◀ / ▶ | ▲ Up / ▼ Down |
+| Green + 1 … 9, 0 | F1 … F9, F10 |
 | Hold any key | It repeats, like a normal keyboard |
 
 ---
@@ -82,7 +84,14 @@ The ring of light on the controller spins while mouse mode is on.
 | 🕹️ Right stick | Scrolls up / down / left / right |
 | **RB** | Left click |
 | **LB** | Right click |
+| ✖️ **X** (hold) | **Ctrl**, e.g. hold X + tap C on the chatpad = copy |
+| 🟡 **Y** (hold) | **Alt**, e.g. hold Y + tap Back = switch windows |
+| 🔴 **B** | **Esc** |
+| ⬅️ **Back** | **Tab** |
+| ▶️ **Start** | **Ctrl + Alt + Del** |
+| ✚ **D-pad** | Arrow keys ▲ ▼ ◀ ▶ |
 
+- Hold B, Back or a D-pad direction and it repeats, like a keyboard key.
 - While mouse mode is on, games don't see the gamepad, so nothing in a game moves by accident.
 - The chatpad still types as normal.
 - To change the pointer speed, scroll speed or deadzone, see [Customise](#-customise).
@@ -115,7 +124,7 @@ To change them:
 | `green`, `orange` | What each key types with Green / Orange. Use text like `"!"`, or a key like `"vk:home"`. |
 | `base` | What each key does normally |
 | `people_key` | What the People key sends (default `lwin` = Windows key) |
-| `mouse` | `pointer_speed`, `scroll_speed`, `deadzone`, `curve`, `smooth_scroll` |
+| `mouse` | `pointer_speed`, `scroll_speed`, `deadzone`, `curve`, `smooth_scroll`, and `buttons`: which key each controller button sends in mouse mode |
 | `options` | Key repeat timing, tap-to-latch, double-tap Caps Lock, and whether to create the virtual gamepad |
 
 ---

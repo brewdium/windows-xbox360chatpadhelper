@@ -18,7 +18,7 @@ from . import inject
 from .chatpad import Chatpad
 from .log import log
 from .mouse import MouseMode
-from .paths import keymap_path
+from .paths import DEFAULT_KEYMAP, keymap_path
 
 VID, PID = 0x045E, 0x028E
 EP_PAD_IN, EP_PAD_OUT, EP_CHAT_IN = 0x81, 0x01, 0x84
@@ -285,8 +285,25 @@ def find_device():
 
 
 def load_keymap(path=None):
+    """Load a keymap. Entries an older or partial keymap lacks are filled in from the bundled default, so
+    upgrades pick up new shortcuts without overwriting the user's own changes."""
     with open(path or keymap_path(), encoding="utf-8") as f:
-        return json.load(f)
+        cfg = json.load(f)
+    try:
+        with open(DEFAULT_KEYMAP, encoding="utf-8") as f:
+            default = json.load(f)
+    except (OSError, ValueError):
+        return cfg
+    return _merge(default, cfg)
+
+
+def _merge(default, user):
+    if not isinstance(default, dict) or not isinstance(user, dict):
+        return user
+    out = dict(default)
+    for k, v in user.items():
+        out[k] = _merge(default[k], v) if k in default and k != "buttons" else v
+    return out
 
 
 def run(args, state=None):
@@ -345,7 +362,15 @@ def run(args, state=None):
                 return
 
         kb = inject.Keyboard(dry_run=args.learn, state=state)
-        mousemode = MouseMode(inject.Mouse(dry_run=args.learn), cfg.get("mouse"))
+        def ctrl_alt_delete():
+            if args.learn:
+                log("ctrl+alt+delete (not sent in learn mode)")
+            elif not inject.send_sas():
+                log("ctrl+alt+delete is not available on this system")
+
+        mousemode = MouseMode(inject.Mouse(dry_run=args.learn), cfg.get("mouse"),
+                              keyboard=inject.Keyboard(dry_run=args.learn, state=state),
+                              vk_table=inject.VK, on_sas=ctrl_alt_delete)
 
         def apply_mode(mode):
             log("mode:", mode)

@@ -7,6 +7,7 @@ install:
   4. switch connected controllers to WinUSB
   5. scheduled task "Chatpad360": runs `chatpad360w.exe service` as SYSTEM at boot
   6. tray icon for every user at sign-in (HKLM Run key), and start it now for you
+  7. allow services to send Ctrl+Alt+Del (SoftwareSASGeneration policy) for the mouse-mode Start button
 uninstall reverses all of it and puts the controllers back on Microsoft's driver.
 """
 import ctypes
@@ -25,6 +26,10 @@ TASK_NAME = "Chatpad360"
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 RUN_VALUE = "Chatpad360 Tray"
 NO_WINDOW = 0x08000000
+# Ctrl+Alt+Del from software (SendSAS) needs this policy: 1 = services, 2 = ease-of-access apps, 3 = both.
+SAS_KEY = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System"
+SAS_VALUE = "SoftwareSASGeneration"
+OUR_KEY = r"SOFTWARE\Chatpad360"     # remembers the policy's previous value so uninstall can restore it
 
 
 def say(*a):
@@ -245,6 +250,48 @@ def _start_tray_for_user():
     _run(["schtasks", "/Delete", "/TN", name, "/F"])
 
 
+def _reg(key, access):
+    import winreg
+    return winreg.CreateKeyEx(winreg.HKEY_LOCAL_MACHINE, key, 0, access | winreg.KEY_WOW64_64KEY)
+
+
+def _allow_sas():
+    import winreg
+    with _reg(SAS_KEY, winreg.KEY_READ | winreg.KEY_SET_VALUE) as k:
+        try:
+            old = winreg.QueryValueEx(k, SAS_VALUE)[0]
+        except OSError:
+            old = None
+        if old in (1, 3):
+            return
+        winreg.SetValueEx(k, SAS_VALUE, 0, winreg.REG_DWORD, 3 if old == 2 else 1)
+    with _reg(OUR_KEY, winreg.KEY_SET_VALUE) as k:
+        winreg.SetValueEx(k, "PreviousSoftwareSASGeneration", 0, winreg.REG_SZ, "" if old is None else str(old))
+    say("  - allowed Ctrl+Alt+Del from the background service (mouse mode: Start button)")
+
+
+def _restore_sas():
+    import winreg
+    try:
+        with _reg(OUR_KEY, winreg.KEY_READ) as k:
+            old = winreg.QueryValueEx(k, "PreviousSoftwareSASGeneration")[0]
+    except OSError:
+        return                       # we never changed it
+    with _reg(SAS_KEY, winreg.KEY_SET_VALUE) as k:
+        if old == "":
+            try:
+                winreg.DeleteValue(k, SAS_VALUE)
+            except OSError:
+                pass
+        else:
+            winreg.SetValueEx(k, SAS_VALUE, 0, winreg.REG_DWORD, int(old))
+    try:
+        winreg.DeleteKeyEx(winreg.HKEY_LOCAL_MACHINE, OUR_KEY, winreg.KEY_WOW64_64KEY, 0)
+    except OSError:
+        pass
+    say("  - Ctrl+Alt+Del policy restored")
+
+
 def install():
     say("Installing the Xbox 360 Chatpad helper\n")
     _stop_everything()
@@ -254,6 +301,7 @@ def install():
     _swap_drivers()
     _register_task()
     _register_tray()
+    _allow_sas()
     _start_tray_for_user()
     for _ in range(20):
         reply = control.request("status")
@@ -278,6 +326,7 @@ def uninstall():
     except OSError:
         pass
     say("  - tray autostart removed")
+    _restore_sas()
     for iid in winusb.find_controllers():
         if winusb.driver_of(iid).lower() == "winusb":
             say(f"  - {iid}: {winusb.revert(iid)}")

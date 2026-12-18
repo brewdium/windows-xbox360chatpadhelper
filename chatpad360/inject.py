@@ -167,3 +167,17 @@ class Mouse:
     def release_all(self):
         for name in list(self.down):
             self.button(name, False)
+
+
+def send_sas():
+    """Ctrl+Alt+Del. Windows ignores a faked Ctrl+Alt+Del, so this uses SendSAS (sas.dll). That only works
+    from a SYSTEM process with the SoftwareSASGeneration policy allowing services (the installer sets it).
+    Returns True if the call was made."""
+    try:
+        sas = ctypes.WinDLL("sas.dll")
+    except OSError:
+        return False
+    sas.SendSAS.argtypes = [wt.BOOL]
+    sas.SendSAS.restype = None
+    sas.SendSAS(False)
+    return True

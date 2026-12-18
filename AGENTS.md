@@ -11,6 +11,8 @@ controller (USB `045E:028E`). It is written in Python and shipped as two PyInsta
 - Chatpad keys become keystrokes (`SendInput`).
 - The gamepad is re-exposed as a virtual Xbox 360 controller through ViGEmBus (`vgamepad`), with rumble passed back.
 - **Mouse mode** (hold Green + Orange): left stick moves the pointer, right stick scrolls, RB = left click, LB = right click.
+  Other buttons send keys (keymap `mouse.buttons`): X = Ctrl (held), Y = Alt (held), B = Esc, Back = Tab,
+  D-pad = arrows (these repeat), Start = Ctrl+Alt+Del. In gamepad mode games get every button as normal.
 - **Installed mode:** a SYSTEM background service, so typing works on the sign-in screen, lock screen, UAC prompts and admin windows.
 
 Wireless controllers and receivers are **not** supported. They use a different protocol.
@@ -41,7 +43,14 @@ Wireless controllers and receivers are **not** supported. They use a different p
 7. **The tray runs as the user (not elevated)** and talks to the worker over **127.0.0.1:47360**,
    using line-delimited JSON (`control.py`). Commands are intentionally harmless: status / pause / resume / mode / reload.
    Never add commands that run programs or open files: the worker is SYSTEM.
-8. The tray never launches anything from the SYSTEM process. "Edit keymap" opens Notepad from the user's tray process.
+8. **Ctrl+Alt+Del can't be faked with `SendInput`.** `inject.send_sas()` calls `SendSAS(FALSE)` from `sas.dll`, which works from
+   the SYSTEM worker only when the `SoftwareSASGeneration` policy (`HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System`)
+   allows services (1 or 3). The installer sets it only if needed, saves the old value in `HKLM\SOFTWARE\Chatpad360`,
+   and uninstall restores it. In portable mode (not SYSTEM) the Start button does nothing.
+9. **Keymaps are merged with the bundled default** (`driver.load_keymap`): an upgrade keeps the user's
+   `C:\ProgramData\Chatpad360\keymap.json` but still gets new entries. Exception: `mouse.buttons` is taken whole
+   if the user has it, so removing a binding sticks.
+10. The tray never launches anything from the SYSTEM process. "Edit keymap" opens Notepad from the user's tray process.
    The installed keymap (`C:\ProgramData\Chatpad360\keymap.json`) is made user-writable with `icacls`.
    It is plain JSON data and is never executed.
 
@@ -52,7 +61,7 @@ Wireless controllers and receivers are **not** supported. They use a different p
 | `chatpad360/cli.py` | All commands (`install`, `status`, `run`, `learn`, `tray`, `service`, `worker`, …). Elevates via UAC for admin commands. |
 | `chatpad360/driver.py` | USB device (`Controller`), `VirtualPad`, `State`, the main `run()` loop with reconnects, mode switching |
 | `chatpad360/chatpad.py` | Chatpad key state machine: modifiers (hold / tap one-shot / double-tap caps), layers, repeat, LEDs, Green+Orange combo |
-| `chatpad360/mouse.py` | Mouse mode: stick → pointer / scroll with deadzone and curve, RB/LB clicks |
+| `chatpad360/mouse.py` | Mouse mode: stick → pointer / scroll with deadzone and curve, RB/LB clicks, other buttons → keys (with repeat), Start → Ctrl+Alt+Del |
 | `chatpad360/inject.py` | `SendInput` keyboard and mouse, VK table, input-desktop following |
 | `chatpad360/winusb.py` | Driver switch (SetupAPI / newdev), port cycle, revert, controller enumeration |
 | `chatpad360/service.py` | Supervisor (SYSTEM, session 0) and worker (SYSTEM, active session) |
