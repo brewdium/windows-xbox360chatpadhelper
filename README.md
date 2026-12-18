@@ -6,6 +6,10 @@
 [![Latest release](https://img.shields.io/github/v/release/brewdium/windows-xbox360chatpadhelper)](https://github.com/brewdium/windows-xbox360chatpadhelper/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+![Chatpad shortcuts cheat sheet: the hidden chatpad shortcuts and the mouse-mode buttons](docs/chatpad-cheat-sheet.png)
+
+<sub>🖼️ Cheat sheet of every shortcut that isn't printed on the keys. [Open full size](docs/chatpad-cheat-sheet.png) to use it as a desktop background.</sub>
+
 ---
 
 ## ✨ What it does

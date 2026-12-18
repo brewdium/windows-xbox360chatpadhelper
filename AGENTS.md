@@ -72,6 +72,7 @@ Wireless controllers and receivers are **not** supported. They use a different p
 | `chatpad360/keymap.json` | Default keymap and options (bundled into the exe) |
 | `chatpad360/paths.py` | Frozen vs source paths, install/data dirs, `self_command()` |
 | `tests/test_chatpad.py` | Hardware-free tests: key logic, combo, mouse mode, control commands |
+| `docs/chatpad-cheat-sheet.png` | Shortcut cheat sheet shown at the top of the README (an image, made with an AI image tool) |
 | `chatpad360.spec`, `build.py`, `run_chatpad360.py` | PyInstaller build (two exes from one Analysis) and zip |
 | `.github/workflows/build.yml` | CI: tests + build on every push. Tag `v*` → GitHub Release |
 
@@ -136,6 +137,8 @@ python -m chatpad360 confirm-keys    # hardware: guided key check
 
 - Python 3.12, Windows-only APIs via `ctypes` and `pywin32`. Keep heavy imports (`vgamepad`, `win32*`) lazy, so the tests and CLI start fast and CI can import modules.
 - Keep the README friendly and scannable (tables, short sections, `<details>` for the long bits). Put deep technical detail here instead.
+- **Changing a shortcut?** Update the README tables **and** tell the user that `docs/chatpad-cheat-sheet.png` is now out of date.
+  It's an image, so it can't be edited as text; the user regenerates it.
 - When adding a dependency or learning from another project, credit it in the README "Credits" tables and in `THIRD_PARTY_NOTICES.md` (with its license if it is bundled).
 - Never commit personal data (logs, `confirm_results.json`, machine-specific instance IDs).
 - Commit messages: imperative summary line. Explain *why* in the body when it isn't obvious.
