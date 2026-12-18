@@ -30,7 +30,7 @@
 | Step | What to do |
 |:---:|---|
 | **1** | Plug in your wired Xbox 360 controller with the chatpad attached. |
-| **2** | Download the latest **`Chatpad360-x.y.z.zip`** from [**Releases**](https://github.com/brewdium/windows-xbox360chatpadhelper/releases/latest) and unzip it anywhere. |
+| **2** | Download **`Chatpad360-0.2.2.zip`** (the latest version) from [**Releases**](https://github.com/brewdium/windows-xbox360chatpadhelper/releases/latest) and unzip it anywhere. |
 | **3** | Double-click **`chatpad360.exe`** and press **Enter** to install. Say **Yes** when Windows asks for permission. |
 | ✅ | Done! Start typing on the chatpad. A keyboard icon appears near the clock. |
 

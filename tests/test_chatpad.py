@@ -136,4 +136,9 @@ assert handle_command(st, "mode toggle")["mode"] == "mouse"
 assert handle_command(st, "mode gamepad")["mode"] == "gamepad"
 assert handle_command(st, "pause")["paused"] is True and handle_command(st, "resume")["paused"] is False
 assert "error" in handle_command(st, "rm -rf")
+# The README's install step names the current release zip
+from chatpad360 import __version__
+readme = open(os.path.join(os.path.dirname(__file__), "..", "README.md"), encoding="utf-8").read()
+assert f"Chatpad360-{__version__}.zip" in readme, f"README install step doesn't mention Chatpad360-{__version__}.zip"
+
 print("all tests passed")

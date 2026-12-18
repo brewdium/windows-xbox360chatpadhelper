@@ -129,8 +129,14 @@ python -m chatpad360 confirm-keys    # hardware: guided key check
 
 - `python build.py` runs the tests, writes `version_info.txt` from `chatpad360/__init__.py:__version__`,
   runs PyInstaller (`chatpad360.spec`), and zips `dist/Chatpad360-<version>.zip`.
-- **Release:** bump `__version__`, commit, `git tag vX.Y.Z`, push the tag. CI builds and publishes the GitHub Release.
-  The tag must match `__version__`; CI checks this.
+- **Release checklist:**
+  1. Bump `__version__` in `chatpad360/__init__.py`.
+  2. Update the version in the README's install step (`Chatpad360-X.Y.Z.zip`). The tests fail if it doesn't match `__version__`.
+  3. If shortcuts changed, the cheat sheet image is out of date: tell the user (see Conventions).
+  4. Commit, `git tag -a vX.Y.Z -m vX.Y.Z`, push the commit and the tag. CI builds and publishes the GitHub Release.
+     The tag must match `__version__`; CI checks this.
+  5. Add a short "What's new in X.Y.Z" section to the top of the release notes (`gh release edit`).
+     The generic install text comes from `.github/release-notes.md`.
 - Pinned dependencies are in `requirements.txt` / `requirements-build.txt`.
 - **`pip install vgamepad` launches the ViGEmBus MSI interactively** from its setup.py, which hangs CI and
   surprises users. Set `VGAMEPAD_SKIP_VIGEMBUS_INSTALL=true` before installing. CI does this in the workflow `env`.
