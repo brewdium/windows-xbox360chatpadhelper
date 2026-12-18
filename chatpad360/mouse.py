@@ -21,6 +21,8 @@ BUTTON_BITS = {
 # Held, not repeated (modifiers).
 NO_REPEAT = {"ctrl", "alt", "shift", "lwin"}
 SAS = "ctrl+alt+delete"
+# Button values that click the mouse instead of pressing a key.
+CLICKS = {"left_click": "left", "right_click": "right", "middle_click": "middle"}
 
 DEFAULTS = {
     "pointer_speed": 1600,   # pixels per second at full stick
@@ -29,7 +31,7 @@ DEFAULTS = {
     "curve": 2.0,            # >1 = finer control near the centre
     "smooth_scroll": False,  # True = send partial wheel steps (not every app supports this)
     "buttons": {
-        "x": "ctrl", "y": "alt", "b": "escape", "back": "tab", "start": SAS,
+        "a": "enter", "x": "ctrl", "y": "alt", "b": "escape", "back": "tab", "start": SAS, "right_stick": "middle_click",
         "dpad_up": "up", "dpad_down": "down", "dpad_left": "left", "dpad_right": "right",
     },
     "repeat_delay_ms": 500,
@@ -44,11 +46,15 @@ class MouseMode:
         o = {**DEFAULTS, **(options or {})}
         self.mouse, self.kb, self.on_sas = mouse, keyboard, on_sas
         vk_table = vk_table or {}
-        self.buttons = {}        # name -> (byte, bit, vk code or SAS, key name)
+        self.buttons = {}        # name -> (byte, bit, vk code / SAS / click, key name)
         for name, key in (o.get("buttons") or {}).items():
             key = str(key).lower()
-            if name in BUTTON_BITS and (key == SAS or key in vk_table):
-                self.buttons[name] = (*BUTTON_BITS[name], SAS if key == SAS else vk_table[key], key)
+            if name not in BUTTON_BITS:
+                continue
+            if key == SAS or key in CLICKS:
+                self.buttons[name] = (*BUTTON_BITS[name], key, key)
+            elif key in vk_table:
+                self.buttons[name] = (*BUTTON_BITS[name], vk_table[key], key)
         self.held = set()        # button names currently down
         self.repeat = None       # (vk code, next time)
         self.repeat_delay = o["repeat_delay_ms"] / 1000
@@ -97,6 +103,9 @@ class MouseMode:
                 if code == SAS:
                     if down and self.on_sas:
                         threading.Thread(target=self.on_sas, daemon=True).start()
+                    continue
+                if code in CLICKS:
+                    self.mouse.button(CLICKS[code], down)
                     continue
                 if not self.kb:
                     continue

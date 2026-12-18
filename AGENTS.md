@@ -11,8 +11,9 @@ controller (USB `045E:028E`). It is written in Python and shipped as two PyInsta
 - Chatpad keys become keystrokes (`SendInput`).
 - The gamepad is re-exposed as a virtual Xbox 360 controller through ViGEmBus (`vgamepad`), with rumble passed back.
 - **Mouse mode** (hold Green + Orange): left stick moves the pointer, right stick scrolls, RB = left click, LB = right click.
-  Other buttons send keys (keymap `mouse.buttons`): X = Ctrl (held), Y = Alt (held), B = Esc, Back = Tab,
-  D-pad = arrows (these repeat), Start = Ctrl+Alt+Del. In gamepad mode games get every button as normal.
+  Other buttons send keys (keymap `mouse.buttons`): A = Enter, X = Ctrl, Y = Alt, B = Esc, Back = Tab,
+  D-pad = arrows (non-modifiers repeat), Start = Ctrl+Alt+Del, right stick click = middle click
+  (button values `left_click` / `right_click` / `middle_click` click instead of pressing a key). In gamepad mode games get every button as normal.
 - **Installed mode:** a SYSTEM background service, so typing works on the sign-in screen, lock screen, UAC prompts and admin windows.
 
 Wireless controllers and receivers are **not** supported. They use a different protocol.

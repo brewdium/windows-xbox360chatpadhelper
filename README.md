@@ -16,7 +16,7 @@
 
 - ⌨️ **Chatpad → keyboard.** Every key types, including the **green** and **orange** symbols printed on the keys.
 - 🎮 **The controller keeps working in games.** It still shows up as a normal Xbox 360 controller, with rumble.
-- 🖱️ **Mouse mode.** Steer the mouse pointer with the sticks, and use the buttons for Ctrl, Alt, Esc, Tab, arrows and Ctrl + Alt + Del. Hold **Green + Orange** to switch.
+- 🖱️ **Mouse mode.** Steer the mouse pointer with the sticks, and use the buttons for Enter, Ctrl, Alt, Esc, Tab, arrows, middle click and Ctrl + Alt + Del. Hold **Green + Orange** to switch.
 - 🔐 **Works from the moment Windows starts.** Type your password on the sign-in screen, answer UAC prompts and use admin windows.
 - 💡 **The chatpad lights work.** The Shift, Green, Orange and People lights show which modifier is active, and the backlight glows while you type.
 
@@ -88,12 +88,14 @@ The ring of light on the controller spins while mouse mode is on.
 | 🕹️ Right stick | Scrolls up / down / left / right |
 | **RB** | Left click |
 | **LB** | Right click |
+| 🟢 **A** | **Enter** |
 | ✖️ **X** | **Ctrl**, e.g. X + C on the chatpad = copy |
 | 🟡 **Y** | **Alt**, e.g. Y + Back = switch windows |
 | 🔴 **B** | **Esc** |
 | ⬅️ **Back** | **Tab** |
 | ▶️ **Start** | **Ctrl + Alt + Del** |
 | ✚ **D-pad** | Arrow keys ▲ ▼ ◀ ▶ |
+| 🕹️ **Click the right stick** | Middle click (open a link in a new tab, close a tab) |
 
 - Every button acts like the real key: press and hold it as long as you like (great for keyboard games), and B, Back and the D-pad repeat when held.
 - While mouse mode is on, games don't see the gamepad, so nothing in a game moves by accident.

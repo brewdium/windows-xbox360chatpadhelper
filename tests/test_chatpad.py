@@ -101,6 +101,9 @@ assert kbm.out == ["+alt", "-alt"], kbm.out                                     
 kbm.out.clear(); mm.report(pad_buttons(b2=0x01 | 0x08)); mm.report(pad_buttons(b2=0x20)); mm.report(pad_buttons())
 assert sorted(kbm.out[:2]) == ["+right", "+up"] and "+tab" in kbm.out and "-tab" in kbm.out, kbm.out
 mm.report(pad_buttons(b2=0x10)); time.sleep(0.1); mm.report(pad_buttons()); assert sas == [1], sas
+kbm.out.clear(); mm.report(pad_buttons(b3=0x10)); mm.report(pad_buttons()); assert kbm.out == ["+enter", "-enter"], kbm.out
+mm.report(pad_buttons(b2=0x80)); mm.report(pad_buttons())
+assert [e for e in mm.mouse.btn if e[0] == "middle"] == [("middle", True), ("middle", False)], mm.mouse.btn
 mm.report(pad_buttons(b3=0x40)); mm.set_enabled(False); assert len(mm.held) == 0                         # leaving releases
 mm.close()
 
