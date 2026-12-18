@@ -226,11 +226,39 @@ Every push is built by GitHub Actions. Pushing a tag like `v1.2.3` publishes a r
 
 ---
 
-## 📜 License & credits
+## 🙏 Credits
 
-- **MIT licensed:** see [LICENSE](LICENSE).
-- **Bundled components:** see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-- **Chatpad protocol:** thanks to [xboxdrv](https://github.com/xboxdrv/xboxdrv).
-- **Virtual gamepad:** thanks to [ViGEm](https://github.com/nefarius/ViGEmBus) and [vgamepad](https://github.com/yannbouteiller/vgamepad).
+This project stands on the shoulders of other people's open-source work. Thank you!
+
+### 📚 Where we learned how the chatpad works
+
+| Project | What it taught us |
+|---|---|
+| [**xboxdrv**](https://github.com/xboxdrv/xboxdrv) by Ingo Ruhnke | **The big one.** Its `chatpad.cpp`, `chatpad.hpp` and protocol notes are where the chatpad's start-up sequence, keep-alive, key codes and light commands come from. Without it this project wouldn't exist. (We re-wrote everything; no xboxdrv code is included.) |
+| [xbox360wirelesschatpad](https://www.github.com/Kytech/xbox360wirelesschatpad) | Earlier Windows chatpad driver, for **wireless** controllers. Showed that this kind of driver was possible on Windows. |
+| [computerquip's libusb gist](https://gist.github.com/computerquip/efc53e7bd010f2e8e75f) | A libusb sketch for the wired controller (`045E:028E`). Showed that talking to it directly over libusb works. |
+
+### 🧩 What makes it work under the hood
+
+| Component | What it does here |
+|---|---|
+| [**ViGEmBus**](https://github.com/nefarius/ViGEmBus) by Benjamin Höglinger-Stelzer (nefarius) | The driver that creates the virtual Xbox 360 controller games see |
+| [**vgamepad**](https://github.com/yannbouteiller/vgamepad) by Yann Bouteiller | Python bindings for ViGEm (and the bundled ViGEmBus installer) |
+| [**libusb**](https://libusb.info/) + [libusb-package](https://github.com/pyocd/libusb-package) | Talks to the controller over USB |
+| [**PyUSB**](https://github.com/pyusb/pyusb) | Python interface to libusb |
+| **WinUSB** (built into Windows) | Microsoft's generic USB driver, which lets us reach the chatpad |
+| [pywin32](https://github.com/mhammond/pywin32) | Windows APIs for the background service |
+| [pystray](https://github.com/moses-palmer/pystray) + [Pillow](https://python-pillow.org/) | The tray icon |
+| [PyInstaller](https://pyinstaller.org/) | Packs everything into single exes |
+| [Python](https://www.python.org/) | The language it's all written in |
+| [GitHub Actions](https://github.com/features/actions) | Builds and publishes every release for free |
+
+Licenses for everything bundled in the exes: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+---
+
+## 📜 License
+
+**MIT licensed:** see [LICENSE](LICENSE). Use it, change it, share it.
 
 *Not affiliated with or endorsed by Microsoft. Xbox and Xbox 360 are trademarks of Microsoft.*

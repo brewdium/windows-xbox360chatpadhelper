@@ -127,5 +127,6 @@ python -m chatpad360 confirm-keys    # hardware: guided key check
 
 - Python 3.12, Windows-only APIs via `ctypes` and `pywin32`. Keep heavy imports (`vgamepad`, `win32*`) lazy, so the tests and CLI start fast and CI can import modules.
 - Keep the README friendly and scannable (tables, short sections, `<details>` for the long bits). Put deep technical detail here instead.
+- When adding a dependency or learning from another project, credit it in the README "Credits" tables and in `THIRD_PARTY_NOTICES.md` (with its license if it is bundled).
 - Never commit personal data (logs, `confirm_results.json`, machine-specific instance IDs).
 - Commit messages: imperative summary line. Explain *why* in the body when it isn't obvious.
